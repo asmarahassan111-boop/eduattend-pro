@@ -1,0 +1,27 @@
+{
+  "overview": "EduAttend Pro is a modern digital attendance management system for colleges and higher education institutions. It combines the traditional college register structure with a premium dashboard experience, supporting lecturers and administrators in managing attendance, timetables, and institutional records across classes and courses.",
+  "features": [
+    "Role-based login for admins and lecturers with personalized dashboards",
+    "Attendance marking with Present, Absent, Late, Leave, and Short status per student",
+    "Full timetable module with day/period grid, conflict detection, and slot editing",
+    "Activity audit logs tracking every change with actor, timestamp, and details (admin view)",
+    "Demo mode with local signup for testing without Internet Identity",
+    "Attendance history with automatic percentage calculations and low-attendance alerts",
+    "Admin panel for managing classes, sections, courses, and lecturer assignments",
+    "Student records with per-course breakdown and session history",
+    "Institutional branding with custom logo, colors, and college profile",
+    "Smart filters by class, section, course, date, and student name"
+  ],
+  "category": "education",
+  "tags": [
+    "attendance",
+    "education",
+    "college",
+    "timetable",
+    "lecturers",
+    "admin",
+    "dashboard",
+    "academic"
+  ],
+  "last_updated": "2026-04-28T14:11:18.357Z"
+}

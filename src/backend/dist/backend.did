@@ -1,0 +1,267 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type TimetableEntry = 
+ record {
+   courseId: CourseId;
+   dayOfWeek: nat;
+   endTime: text;
+   id: nat;
+   isBreak: bool;
+   lectureNumber: nat;
+   lecturerPrincipal: principal;
+   notes: opt text;
+   programId: ProgramId;
+   room: opt text;
+   sectionId: SectionId;
+   startTime: text;
+ };
+type Timestamp = int;
+type StudentId = nat;
+type Student = 
+ record {
+   email: opt text;
+   id: StudentId;
+   name: text;
+   programId: ProgramId;
+   rollNumber: text;
+   sectionId: SectionId;
+ };
+type SessionId = nat;
+type SectionId = nat;
+type Section = 
+ record {
+   id: SectionId;
+   name: text;
+   programId: ProgramId;
+ };
+type Result_7 = 
+ variant {
+   err: text;
+   ok: CourseId;
+ };
+type Result_6 = 
+ variant {
+   err: text;
+   ok: ProgramId;
+ };
+type Result_5 = 
+ variant {
+   err: text;
+   ok: SectionId;
+ };
+type Result_4 = 
+ variant {
+   err: text;
+   ok: StudentId;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: SessionId;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: text;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: TimetableEntry;
+ };
+type ProgramId = nat;
+type Program = 
+ record {
+   department: text;
+   id: ProgramId;
+   name: text;
+   year: nat;
+ };
+type LecturerProfile = 
+ record {
+   assignedCourseIds: vec CourseId;
+   contactInfo: opt text;
+   department: text;
+   designation: text;
+   name: text;
+   principalId: principal;
+   profilePicture: opt ExternalBlob;
+ };
+type ExternalBlob = blob;
+type CourseId = nat;
+type CourseAssignment = 
+ record {
+   courseId: CourseId;
+   lecturerPrincipal: principal;
+   programId: ProgramId;
+   sectionId: SectionId;
+ };
+type Course = 
+ record {
+   code: text;
+   creditHours: nat;
+   id: CourseId;
+   name: text;
+ };
+type CollegeProfile = 
+ record {
+   accentColor: text;
+   address: text;
+   logo: opt ExternalBlob;
+   name: text;
+ };
+type AuditLogFilter = 
+ record {
+   actionType: opt AuditActionType;
+   actorPrincipal: opt principal;
+   fromTime: opt Timestamp;
+   resourceType: opt text;
+   toTime: opt Timestamp;
+ };
+type AuditLog = 
+ record {
+   actionType: AuditActionType;
+   actorName: text;
+   actorPrincipal: principal;
+   details: text;
+   id: nat;
+   newValue: opt text;
+   oldValue: opt text;
+   resourceId: text;
+   resourceType: text;
+   timestamp: Timestamp;
+ };
+type AuditActionType = 
+ variant {
+   AddCourse;
+   AddProgram;
+   AddSection;
+   AddStudent;
+   AddTimetableEntry;
+   AssignLecturer;
+   CreateSession;
+   DeleteRecord;
+   DeleteSession;
+   DeleteTimetableEntry;
+   UpdateProfile;
+   UpdateRecord;
+   UpdateSettings;
+   UpdateTimetableEntry;
+ };
+type AttendanceSummary = 
+ record {
+   absent: nat;
+   late: nat;
+   leave: nat;
+   percentage: float64;
+   present: nat;
+   short: nat;
+   total: nat;
+ };
+type AttendanceStatus = 
+ variant {
+   Absent;
+   Late;
+   Leave;
+   Present;
+   Short;
+ };
+type AttendanceSession = 
+ record {
+   courseId: CourseId;
+   date: int;
+   id: SessionId;
+   lectureNumber: nat;
+   lecturerPrincipal: principal;
+   programId: ProgramId;
+   sectionId: SectionId;
+ };
+type AttendanceRecord = 
+ record {
+   leaveReason: opt text;
+   remarks: opt text;
+   sessionId: SessionId;
+   status: AttendanceStatus;
+   studentId: StudentId;
+   timestamp: Timestamp;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  addCourse: (name: text, code: text, creditHours: nat) -> (Result_7);
+  addProgram: (name: text, year: nat, department: text) -> (Result_6);
+  addSection: (programId: ProgramId, name: text) -> (Result_5);
+  addStudent: (name: text, rollNumber: text, programId: ProgramId, sectionId:
+   SectionId, email: opt text) -> (Result_4);
+  addTimetableEntry: (entry: TimetableEntry) -> (Result_1);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  assignLecturerToCourse: (lecturerPrincipal: principal, courseId: CourseId,
+   programId: ProgramId, sectionId: SectionId) -> (Result_1);
+  createAttendanceSession: (courseId: CourseId, programId: ProgramId,
+   sectionId: SectionId, date: int, lectureNumber: nat) -> (Result_3);
+  createOrUpdateAttendanceRecord: (sessionId: SessionId, studentId:
+   StudentId, status: AttendanceStatus, leaveReason: opt text, remarks:
+   opt text) -> (Result_1);
+  deleteTimetableEntry: (entryId: nat) -> (Result_1);
+  getAttendanceRecords: (sessionId: SessionId) ->
+   (vec AttendanceRecord) query;
+  getAttendanceSession: (courseId: CourseId, sectionId: SectionId, date:
+   int) -> (opt AttendanceSession) query;
+  getAuditLogCount: (filter: AuditLogFilter) -> (nat) query;
+  getAuditLogs: (filter: AuditLogFilter) -> (vec AuditLog) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getCollegeProfile: () -> (opt CollegeProfile) query;
+  getLecturerAssignments: (lecturerPrincipal: principal) ->
+   (vec CourseAssignment) query;
+  getMyProfile: () -> (opt LecturerProfile) query;
+  getStudentAttendanceSummary: (studentId: StudentId, courseId: CourseId) ->
+   (AttendanceSummary) query;
+  isCallerAdmin: () -> (bool) query;
+  listCourses: () -> (vec Course) query;
+  listPrograms: () -> (vec Program) query;
+  listSections: (programId: ProgramId) -> (vec Section) query;
+  listStudents: (programId: ProgramId, sectionId: SectionId) ->
+   (vec Student) query;
+  listTimetableEntries: (programId: opt ProgramId, sectionId:
+   opt SectionId) -> (vec TimetableEntry) query;
+  listTimetableEntriesBySection: (sectionId: SectionId) ->
+   (vec TimetableEntry) query;
+  seedSampleData: () -> (Result_2);
+  updateCollegeProfile: (profile: CollegeProfile) -> (Result_1);
+  updateMyProfile: (profile: LecturerProfile) -> (Result_1);
+  updateStudent: (studentId: StudentId, name: text, rollNumber: text, email:
+   opt text) -> (Result_1);
+  updateTimetableEntry: (entryId: nat, day: text, period: nat, startTime:
+   text, endTime: text, courseId: CourseId, room: opt text, notes:
+   opt text) -> (Result);
+}
